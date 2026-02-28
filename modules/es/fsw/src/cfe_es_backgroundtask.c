@@ -153,9 +153,17 @@ void CFE_ES_BackgroundTask(void)
         CFE_ES_Global.BackgroundTask.NumJobsRunning = NumJobsRunning;
 
         OsStatus = OS_BinSemTimedWait(CFE_ES_Global.BackgroundTask.WorkSem, NextDelay);
-        if (OsStatus != OS_SUCCESS && OsStatus != OS_SEM_TIMEOUT)
+        if (OsStatus == OS_SUCCESS)
         {
-            /* should never occur */
+            /* Woken up by external signal - continue immediately */
+        }
+        else if (OsStatus == OS_SEM_TIMEOUT)
+        {
+            /* Timeout occurred - continue normally */
+        }
+        else
+        {
+            /* Error occurred - should never happen */
             CFE_ES_WriteToSysLog("%s: Failed to take background sem: %ld\n", __func__, (long)OsStatus);
             break;
         }
